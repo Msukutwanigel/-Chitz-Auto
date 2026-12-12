@@ -1,0 +1,12 @@
+POST http://localhost:5000/api/cars/add
+Content-Type: application/json
+
+{
+  "make": "Toyota",
+  "model": "Corolla",
+  "year": 2024,
+  "price": 4500,
+  "isAvailable": true,
+  "isForSale": false,
+  "description": "Clean car, low mileage."
+}
