@@ -14,7 +14,7 @@ router.get('/', async (req, res) => {
 
 router.post('/', protect, adminOnly, async (req, res) => {
   try {
-    const { make, model, price, imageUrl, isAvailable, isForSale } = req.body;
+    const { make, model, price, description, imageUrl, isAvailable, isForSale } = req.body;
     if (!make || !model || price == null) {
       return res.status(400).json({ message: 'make, model, price are required' });
     }
@@ -22,6 +22,7 @@ router.post('/', protect, adminOnly, async (req, res) => {
       make,
       model,
       price: Number(price),
+      description: description || '',
       imageUrl: imageUrl || undefined,
       isAvailable: isAvailable ?? true,
       isForSale: isForSale ?? false,
