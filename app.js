@@ -1,54 +1,65 @@
-require('dotenv').config();
+// backend/app.js
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const mongoose = require("mongoose");
 
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
+const carRoutes = require("./routes/carRoutes");
+const userRoutes = require("./routes/userRoutes");
+const requestRoutes = require("./routes/requestRoutes");
+const contactRoutes = require("./routes/contactRoutes");
 
 const app = express();
 
-// CORS — must be first
+const allowedOrigins = [
+  "https://chitz-auto-3.netlify.app",
+  "http://localhost:5173",
+  "http://localhost:3000"
+];
+
 app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'https://chitz-auto-3.netlify.app',
-  ],
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Not allowed by CORS"));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
+  optionsSuccessStatus: 204
 }));
 
-// Handle preflight requests
-app.options('*', cors());
+app.use(express.json());
 
-// Body parser
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use("/api/cars", carRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/requests", requestRoutes);
+app.use("/api/contact", contactRoutes);
 
-// Routes — ALL THREE must be here
-app.use('/api/cars', require('./routes/carRoutes'));
-app.use('/api/users', require('./routes/userRoutes'));
-app.use('/api/requests', require('./routes/requestRoutes'));
+app.get("/", (req, res) => {
+  res.json({ message: "Chitz Auto API is running" });
+});
 
-// Health check
-app.get('/', (req, res) => res.json({ status: 'Chitz Auto API running' }));
+app.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
 
-// Database
-const DB_URI = process.env.DATABASE_URL;
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: "Something went wrong on the server" });
+});
 
-if (!DB_URI) {
-  console.error('❌ DATABASE_URL not set in .env');
-  process.exit(1);
-}
+const PORT = process.env.PORT || 8080;
 
-
-
-mongoose.connect(DB_URI, {
-  serverSelectionTimeoutMS: 15000,
-  socketTimeoutMS: 45000,
-})
-  
+mongoose
+  .connect(process.env.DATABASE_URL)
+  .then(() => {
+    console.log("MongoDB connected");
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
   .catch((err) => {
-    console.error('❌ MongoDB connection error:', err.message);
+    console.error("MongoDB connection error:", err);
     process.exit(1);
   });
-
-const PORT = process.env.PORT || 5000;
