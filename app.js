@@ -1,4 +1,3 @@
-// backend/app.js
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -12,6 +11,7 @@ const contactRoutes = require("./routes/contactRoutes");
 const app = express();
 
 const allowedOrigins = [
+  "https://chitz-auto.netlify.app",
   "https://chitz-auto-3.netlify.app",
   "http://localhost:5173",
   "http://localhost:3000"
